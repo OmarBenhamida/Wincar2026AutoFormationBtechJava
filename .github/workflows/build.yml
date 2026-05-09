@@ -1,0 +1,52 @@
+﻿name: Build & Test Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        service: [wincar-sav, wincar-transverse, wincar-auth, wincar-registry, wincar-config-server, wincar-gateway]
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up JDK 17
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+    
+    - name: Build service
+      run: mvn clean package -DskipTests -f ${{ matrix.service }}/pom.xml
+    
+    - name: Run tests
+      run: mvn test -f ${{ matrix.service }}/pom.xml
+    
+    - name: Build Docker image
+      run: docker build -t wincar-${{ matrix.service }}:latest ./${{ matrix.service }}
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+    
+    - name: Upload results
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'

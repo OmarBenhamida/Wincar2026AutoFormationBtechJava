@@ -1,0 +1,52 @@
+info:
+  app:
+    name: WINCAR Auth service application
+    description: Microservice Authentification pour Wincar
+    version: 1.0.0.0
+
+env:
+  local-host:
+    version: G1R0C0
+  dev:
+    version: G1R0C0
+  int:
+    version: G1R0C0
+  qualif:
+    version: G1R0C0
+  preprod:
+    version: G1R0C0
+  prod:
+    version: G1R0C0
+
+spring:
+  application:
+    name: wincar-auth-service
+
+  cloud:
+    config:
+      enabled: false
+
+  datasource:
+    url: jdbc:mariadb://localhost:3307/wincar_transverse_db
+    username: root
+    password: ""  # Remplace si nécessaire
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    registerWithEureka: true
+    service-url:
+      defaultZone: http://dev:dev@localhost:8761/eureka/
+    healthcheck:
+      enabled: true
+
+server:
+  port: 8088

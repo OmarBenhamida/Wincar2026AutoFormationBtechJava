@@ -1,0 +1,42 @@
+# Configuration pour environnement Production
+spring:
+  application:
+    name: wincar-auth-service
+    
+  cloud:
+    config:
+      enabled: true
+      uri: http://wincar-config-server:8888
+      
+  datasource:
+    url: jdbc:mariadb://prod-mariadb-host:3306/wincar_auth_db
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+    
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    registerWithEureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://prod-eureka-host:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+server:
+  port: 8088

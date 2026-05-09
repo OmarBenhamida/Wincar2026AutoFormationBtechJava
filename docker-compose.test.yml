@@ -1,0 +1,97 @@
+﻿version: '3.9'
+
+services:
+  mariadb:
+    image: mariadb:11
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - test-network
+
+  wincar-registry:
+    build:
+      context: ./wincar-registry
+    ports:
+      - "8761:8761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - test-network
+
+  wincar-config-server:
+    build:
+      context: ./wincar-config-server
+    ports:
+      - "8888:8888"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - wincar-registry
+    networks:
+      - test-network
+
+  wincar-gateway:
+    build:
+      context: ./wincar-gateway
+    ports:
+      - "9092:9092"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - wincar-registry
+      - wincar-config-server
+    networks:
+      - test-network
+
+  wincar-auth:
+    build:
+      context: ./wincar-auth
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - wincar-registry
+      - mariadb
+    networks:
+      - test-network
+
+  wincar-sav:
+    build:
+      context: ./wincar-sav
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - wincar-registry
+      - mariadb
+    networks:
+      - test-network
+
+  wincar-transverse:
+    build:
+      context: ./wincar-transverse
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - wincar-registry
+      - mariadb
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge

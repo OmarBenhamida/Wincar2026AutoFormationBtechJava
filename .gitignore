@@ -1,0 +1,94 @@
+﻿# Build & Compilation
+target/
+*.class
+*.jar
+*.war
+*.nar
+/build/
+/dist/
+*.so
+*.dylib
+*.dll
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+.tmp
+*.tmp
+
+# Maven
+.m2/
+*.lastUpdated
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+
+# Gradle
+.gradle/
+gradle/
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.log
+*.pid
+*.seed
+
+# Database
+*.db
+*.sqlite
+*.sql.dump
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# Node (if any)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Kubernetes
+kubeconfig
+
+# Coverage
+coverage/
+*.coverage
+.jacoco.exec
+
+# IDE specific
+out/
+*.iws
+*.ipr
+.externalNativeBuild
+.cxx
+
+# SonarQube
+.sonar/
+.scannerwork/
+
+# Misc
+*.bak
+*.tmp
+*.temp
+dist/
+build/
+
+# SonarQube local binaries
+sonarqube-*.zip
+sonarqube-*/
+
+# Local IDE metadata
+.metadata/

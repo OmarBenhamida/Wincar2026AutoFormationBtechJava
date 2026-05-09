@@ -1,0 +1,73 @@
+﻿apiVersion: v1
+kind: Namespace
+metadata:
+  name: wincar-dev
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wincar-config
+  namespace: wincar-dev
+data:
+  SPRING_PROFILES_ACTIVE: "docker,dev"
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://wincar-registry:8761/eureka/"
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.mariadb.jdbc.Driver"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wincar-secrets
+  namespace: wincar-dev
+type: Opaque
+stringData:
+  SPRING_DATASOURCE_USERNAME: "root"
+  SPRING_DATASOURCE_PASSWORD: "root"
+  JWT_SECRET: "change-me-in-production"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb
+  namespace: wincar-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mariadb
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+      - name: mariadb
+        image: mariadb:11
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: wincar-secrets
+              key: SPRING_DATASOURCE_PASSWORD
+        volumeMounts:
+        - name: mariadb-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: mariadb-storage
+        emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb
+  namespace: wincar-dev
+spec:
+  ports:
+  - port: 3306
+  selector:
+    app: mariadb

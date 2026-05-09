@@ -1,0 +1,48 @@
+﻿global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'wincar-registry'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-registry:8761']
+    basic_auth:
+      username: 'dev'
+      password: 'dev'
+
+  - job_name: 'wincar-config-server'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-config-server:8888']
+
+  - job_name: 'wincar-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-gateway:9092']
+
+  - job_name: 'wincar-auth'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-auth:8088']
+
+  - job_name: 'wincar-sav'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-sav:8087']
+
+  - job_name: 'wincar-transverse'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['wincar-transverse:8089']
